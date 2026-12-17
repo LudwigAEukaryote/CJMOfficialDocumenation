@@ -54,10 +54,13 @@ for line, program in enumerate(tokens):
             #print empty line like in python
 
 
+
 ##Assembler Code --> x86
 assembler = "assembler.asm"
 asm = open(assembler, 'w')
 ##Allows python to be able to write in the assembly file
+
+
 
 asm.write("""; Info---
 bits 64
@@ -72,6 +75,13 @@ asm.write("""section .bss; this will hold varibles
 asm.write("""section .data ; this will hold constants --> only moved not changed
 
 """)
+for variables in vars.items():
+    asm.write(f"""
+{variables[0]} db {variables[1]} ;declares the variables --> each are a byte in memory
+
+""")
+
+
 
 asm.write("""section .text ; hold the main function --> assembly logic
 global main ; int main in C
@@ -92,19 +102,25 @@ main: ; entry port
 \t MOV rbp, rsp ; move the the stack pointer into the base pointer
 \t SUB rsp, 32 ; subtract 32 from the bottom of the stack
 
+
 """)
 
+ip = 0 # instrcution pointer --> keeps track of the line of code that is being executed
+print(tokens)
+while ip < len(tokens):
+    ip += 1#keep track of the lines (starting at 1)
+    if tokens[ip - 1].strip().startswith("RUN:"):
+        #look for the global main function
+        
+        pass
+    else:
+        pass
 
 
 
-#Closes the assembler
 
-for value in vars:
-    if "cst" in value:
-        asm.write("") 
+asm.close()#Closes the assembler
 
-
-asm.close()
 
 """
 print(tokens)

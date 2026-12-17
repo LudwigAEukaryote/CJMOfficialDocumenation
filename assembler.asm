@@ -6,6 +6,9 @@ section .bss; this will hold varibles
 
 section .data ; this will hold constants --> only moved not changed
 
+
+var{X} db "Hello World" ;declares the variables --> each are a byte in memory
+
 section .text ; hold the main function --> assembly logic
 global main ; int main in C
 extern ExitProcess ; terminal can end Assembly program
@@ -24,4 +27,5 @@ main: ; entry port
 	 PUSH rbp ; push the base pointer to the top of the stack
 	 MOV rbp, rsp ; move the the stack pointer into the base pointer
 	 SUB rsp, 32 ; subtract 32 from the bottom of the stack
+
 
