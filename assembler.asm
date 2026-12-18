@@ -29,3 +29,7 @@ main: ; entry port
 	 SUB rsp, 32 ; subtract 32 from the bottom of the stack
 
 
+
+    PUSH rbp ; align stack by 16 bytes
+    MOV rdi, var{X} ; move the argument into the first register
+    call printf ; call the printf function

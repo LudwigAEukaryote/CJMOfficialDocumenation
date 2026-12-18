@@ -105,16 +105,35 @@ main: ; entry port
 
 """)
 
+
+
 ip = 0 # instrcution pointer --> keeps track of the line of code that is being executed
 print(tokens)
 while ip < len(tokens):
     ip += 1#keep track of the lines (starting at 1)
-    if tokens[ip - 1].strip().startswith("RUN:"):
+    if tokens[ip-1].strip().startswith("RUN:"):
+
         #look for the global main function
         
-        pass
-    else:
-        pass
+        
+        
+        if "output!" in tokens[ip].strip():
+            arg = ""
+
+            for variables in vars.items():
+                
+                if tokens[ip].strip().endswith(variables[0]):
+                    arg = variables[0] # check for the variable that is going to be printed
+                
+            #The argument is for the printf function.
+            
+            asm.write(f"""
+    PUSH rbp ; align stack by 16 bytes
+    MOV rdi, {arg} ; move the argument into the first register
+    call printf ; call the printf function""")
+    elif "return 0" in tokens[ip - 1].strip():
+        pass# return function to end the code
+    
 
 
 
