@@ -78,10 +78,16 @@ asm.write("""section .data ; this will hold constants --> only moved not changed
 
 
 for variables in vars.items():
-    asm.write(f"""
-{variables[0]} db {variables[1]} ;declares the variables --> each are a byte in memory
+    try:
+        int(variables[1])
+        asm.write(f"{variables[0]} db {variables[1]} ;declares the variables --> each are a byte in memory\n\n")
+    
+    except ValueError:
+        asm.write(f"""
+    {variables[0]} db {variables[1]}, 0 ;declares the variables --> each are a byte in memory
 
-""")
+    """)#Checks for a string or an integer
+    
 
 
 
@@ -131,8 +137,8 @@ while ip < len(tokens):
             #The argument is for the printf function.
             
             asm.write(f"""
-    PUSH rbp ; align stack by 16 bytes
-    MOV rdi, {arg} ; move the argument into the first register
+        PUSH rbp ; align stack by 16 bytes
+        MOV rdi, {arg} ; move the argument into the first register
     call printf ; call the printf function""")
     elif "return 0" in tokens[ip - 1].strip():
         asm.write("XOR rax, rax ; since both are the same thw XOR wil return 0")
@@ -148,7 +154,7 @@ os.system(f"gcc -o {assembler[:-4]}.exe {assembler[:-4]}.o") # link the assemblt
 #make the output file executable
 print("Running...")
 os.system(f"{assembler[:-4]}.exe") #run the output file
-
+print("Done!")
 
 """
 print(tokens)

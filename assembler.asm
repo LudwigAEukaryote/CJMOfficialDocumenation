@@ -7,9 +7,9 @@ section .bss; this will hold varibles
 section .data ; this will hold constants --> only moved not changed
 
 
-X db "Hello World" ;declares the variables --> each are a byte in memory
+    X db "Hello World", 0 ;declares the variables --> each are a byte in memory
 
-section .text ; hold the main function --> assembly logic
+    section .text ; hold the main function --> assembly logic
 global main ; int main in C
 extern ExitProcess ; terminal can end Assembly program
 
@@ -31,6 +31,6 @@ main: ; entry port
 
 
 
-    PUSH rbp ; align stack by 16 bytes
-    MOV rdi, X ; move the argument into the first register
+        PUSH rbp ; align stack by 16 bytes
+        MOV rdi, X ; move the argument into the first register
     call printf ; call the printf functionXOR rax, rax ; since both are the same thw XOR wil return 0CALL ExitProcess
