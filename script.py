@@ -1,4 +1,5 @@
 import sys
+import os
 #Allow python to interact with the OS
 conn = "HelloWorld.cjm"
 
@@ -90,6 +91,7 @@ extern ExitProcess ; terminal can end Assembly program
 
 extern printf
 extern scanf
+extern ExitProcess
 ;pulls these functions from C 
 ;can read user input
 ;GCC as linker
@@ -108,7 +110,7 @@ main: ; entry port
 
 
 ip = 0 # instrcution pointer --> keeps track of the line of code that is being executed
-print(tokens)
+
 while ip < len(tokens):
     ip += 1#keep track of the lines (starting at 1)
     if tokens[ip-1].strip().startswith("RUN:"):
@@ -132,13 +134,14 @@ while ip < len(tokens):
     MOV rdi, {arg} ; move the argument into the first register
     call printf ; call the printf function""")
     elif "return 0" in tokens[ip - 1].strip():
-        pass# return function to end the code
+        asm.write("XOR rax, rax ; since both are the same thw XOR wil return 0")
+        asm.write("CALL ExitProcess")
     
 
 
-
-
 asm.close()#Closes the assembler
+print(f"Assembling...")
+os.system(f"nasm -f elf64 {assembler}")
 
 
 """
