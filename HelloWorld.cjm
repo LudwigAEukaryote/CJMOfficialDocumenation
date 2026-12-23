@@ -1,8 +1,8 @@
-STORE: var{X}
+STORE: var -> X
 "Hello World"
 
 RUN:
-output! var{X}
+output! var -> X
 
 
 return 0

@@ -39,14 +39,13 @@ for line, program in enumerate(tokens):
         elif tokens[line + 1].strip() == "":
             print(f"Error: Line {line + 2}: missing value to store")
         
-        elif not program.strip().endswith("}"):
-            print("Error: line", str(line + 1) + ": missing '}' ")
+        elif "->" not in program.strip():
+            print("Error: line", str(line + 1) + ": missing '->' ")
 
 
 
         else: 
-            vars[program.strip().split()[1]] = tokens[line + 1].strip()
-
+            vars[program.strip().split()[-1]] = tokens[line + 1].strip()
 
 
     if "RUN:" in program:
@@ -76,6 +75,8 @@ asm.write("""section .bss; this will hold varibles
 asm.write("""section .data ; this will hold constants --> only moved not changed
 
 """)
+
+
 for variables in vars.items():
     asm.write(f"""
 {variables[0]} db {variables[1]} ;declares the variables --> each are a byte in memory
@@ -141,7 +142,12 @@ while ip < len(tokens):
 
 asm.close()#Closes the assembler
 print(f"Assembling...")
-os.system(f"nasm -f elf64 {assembler}")
+os.system(f"nasm -f elf64 {assembler}") #run the assembly file --> make sure its executable
+print("Linking...")
+os.system(f"gcc -o {assembler[:-4]}.exe {assembler[:-4]}.o") # link the assemblt file into an output file
+#make the output file executable
+print("Running...")
+os.system(f"{assembler[:-4]}.exe") #run the output file
 
 
 """
