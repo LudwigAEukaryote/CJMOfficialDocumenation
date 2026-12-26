@@ -10,10 +10,44 @@ from astropy.coordinates import SkyCoord
 import math
 #AstroPy Imports
 
+def error_destoy():
+
+    asm.write("""section .text ; hold the main function --> assembly logic
+global main ; int main in C
+extern ExitProcess ; terminal can end Assembly program
+
+
+extern printf
+extern scanf
+extern ExitProcess
+;pulls these functions from C 
+;can read user input
+;GCC as linker
+
+main: ; entry port
+
+;creating shadow space --> 32 bytes
+
+\t PUSH rbp ; push the base pointer to the top of the stack
+\t MOV rbp, rsp ; move the the stack pointer into the base pointer
+\t SUB rsp, 32 ; subtract 32 from the bottom of the stack
+
+\tXOR rax, rax ; since both are the same thw XOR wil return 0
+\tCALL ExitProcess
+""")
+#exit out of program when there is an error
+
+
 print("Getting Imports...")
 
 #Allow python to interact with the OS
 conn = "AstroMan" + ".cjm"
+
+
+#Open the assembler to edit it
+assembler = "assembler.asm"
+asm = open(assembler, 'w')
+##Allows python to be able to write in the assembly file
 
 tokens = []
 print("Compiling...")
@@ -47,15 +81,18 @@ for line, program in enumerate(tokens):
         pass
     #Creates comments in the code
 
-    if "STORE:" in program:
+    elif "STORE:" in program:
         if len(program.strip()) + 5 < len("STORE:"):
             print(f"Error: Line {line + 1}: missing variable name")
+            
 
         elif tokens[line + 1].strip() == "":
             print(f"Error: Line {line + 2}: missing value to store")
-        
+            
+
         elif "->" not in program.strip():
             print("Error: line", str(line + 1) + ": missing '->' ")
+
 
 
 
@@ -63,17 +100,25 @@ for line, program in enumerate(tokens):
             vars[program.strip().split()[-1]] = tokens[line + 1].strip()
 
 
-    if "RUN:" in program:
+    elif "RUN:" in program:
         if len("output!") == len(tokens[line + 1].strip()):
             print("\n")
             #print empty line like in python
+    
+    elif " " in program:
+        pass #white space, ignore 
+    
+    else:
+        print(f"Error: Line {line + 1}: Unknown Command '{program.strip()}'")
+        #If the label is not recognized, print an error message
+
+
+
 
 
 
 ##Assembler Code --> x86
-assembler = "assembler.asm"
-asm = open(assembler, 'w')
-##Allows python to be able to write in the assembly file
+
 
 
 
