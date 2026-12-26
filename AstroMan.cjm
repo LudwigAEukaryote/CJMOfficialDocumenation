@@ -1,0 +1,7 @@
+STORE: var -> Thingy
+"I wanna test out comments in CJM"
+>> This is a comment
+
+RUN:
+output! var -> Thingy
+

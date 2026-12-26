@@ -1,8 +1,11 @@
 STORE: var -> X
 "Hello World"
 
+
+
 RUN:
 output! var -> X
+
 
 
 return 0

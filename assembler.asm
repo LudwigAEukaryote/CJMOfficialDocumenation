@@ -5,9 +5,7 @@ default rel ; allows for adresses to be moved
 section .bss; this will hold varibles
 
 section .data ; this will hold constants --> only moved not changed
-
-
-    X db "Hello World", 0 ;declares the variables --> each are a byte in memory
+    Thingy db "I wanna test out comments in CJM", 0 ;declares the variables --> each are a byte in memory
 
     section .text ; hold the main function --> assembly logic
 global main ; int main in C
@@ -30,7 +28,10 @@ main: ; entry port
 	 SUB rsp, 32 ; subtract 32 from the bottom of the stack
 
 
-
-        PUSH rbp ; align stack by 16 bytes
-        MOV rdi, X ; move the argument into the first register
-    call printf ; call the printf functionXOR rax, rax ; since both are the same thw XOR wil return 0CALL ExitProcess
+ 
+            
+XOR rcx, rcx ; clear register to be able to get new string every time
+            
+LEA rcx, Thingy ; load the address of the variable into rcx
+            
+ CALL printf; call the printf function to print the variable
