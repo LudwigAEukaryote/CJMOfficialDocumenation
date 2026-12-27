@@ -1,9 +1,10 @@
 STORE: var -> Thingy
 "I wanna test out comments in CJM"
+
 >> This is a comment
 
-RETV:
- 
+RETV: com -> X
+
 
 RUN:
 output! var -> Thingy
