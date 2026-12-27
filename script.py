@@ -8,9 +8,29 @@ import numpy as np
 from astropy.table import Table
 from astropy.coordinates import SkyCoord
 import math
+from astroquery.simbad import Simbad
 #AstroPy Imports
 
+my_simbad = Simbad()
+my_simbad.server = "simbad.harvard.edu"
+#Simbad is down, so a workaround is needed to query objects
 
+class CelOb: #Celestial object
+    def __init__(self,name):
+        self.name = name
+        self.all = Simbad.query_object(self.name)#makes a table of all table attributes
+        self.coor = None
+
+    def coords(self):
+        self.coor = tuple(self.all[0], self.all[1])
+
+        #makes the coordinates into a tuple --> RA + Dec in DEGREES
+    
+
+        
+
+
+        
 
 error_dect = False #if the error is present, stop the script from assembling
 
@@ -99,6 +119,17 @@ for line, program in enumerate(tokens):
         elif "->" not in program.strip():
             print("Error: line", str(line + 1) + ": missing '->' ")
             error_dect = True
+        elif "." not in program.strip():
+            print(f"Error: line {line + 1}: syntax error")
+            error_dect = True
+        else:
+            try:
+                program #placeholder until I figure out how to make this into an object instantiation
+            except AttributeError:
+                print(f"Error: line {line + 1}: attribute error")
+            
+
+        
         
     
 
