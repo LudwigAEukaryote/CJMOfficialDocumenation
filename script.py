@@ -1,6 +1,11 @@
+#Allow python to interact with the OS
+conn = "AstroMan" + ".cjm"
+
+
 import sys
 import os
 
+print("Getting Imports...")
 
 from astroquery.gaia import Gaia
 import astropy.units as u
@@ -11,20 +16,29 @@ import math
 from astroquery.simbad import Simbad
 #AstroPy Imports
 
+#Open the assembler to edit it
+assembler = "assembler.asm"
+asm = open(assembler, 'w')
+##Allows python to be able to write in the assembly file
+
 my_simbad = Simbad()
 my_simbad.server = "simbad.harvard.edu"
 #Simbad is down, so a workaround is needed to query objects
 
-class CelOb: #Celestial object
+#THIS CLASS DOES NOT WORK DUE TO SIMBAD OUTAGES
+class CelObKnown: #Celestial object
     def __init__(self,name):
         self.name = name
         self.all = Simbad.query_object(self.name)#makes a table of all table attributes
         self.ra = None
         self.dec = None
+        self.type = None
+        self.parallax = None
 
     def coords(self):
         self.ra = self.all[1]
         self.dec = self.all[2]
+        
         #Get the RA + Dec of the object, but seperates them
 
     def con_hr(self,set = "icrs",mes = "deg"):
@@ -37,13 +51,43 @@ class CelOb: #Celestial object
         self.dec = float(self.ra) / 15
 
         #convert the coordinates into hour angles, but not using a numpy float for cleaner use
+    def con_gal(self, set = "icrs", mes = "deg"):
+        if set == "icrs":
+            coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+            self.ra = coords.ra.galactic
+            self.dec = coords.dec.galactic
+        else:
+            coords = SkyCoord(self.ra, self.dec)
+            self.ra = coords.ra.galactic
+            self.dec = coords.dec.galactic
+           
+    def con_icrs(self, set = "galactic", mes = "deg"):
+        if set == "galactic":
+            coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+            self.ra = coords.ra.icrs
+            self.dec = coords.dec.icrs
+        else:
+            coords = SkyCoord(self.ra, self.dec)
+            self.ra = coords.ra.galactic
+            self.dec = coords.dec.galactic
 
+    def get_type(self):
+        id = self.all[-1]#the last element is the matched ID
+        self.type = Simbad.query_tap(f"basic.otype FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
 
-
-
-
-
+    def get_plx(self):
+        id = self.all[-1]#the last element is the matched ID
+        self.type = Simbad.query_tap(f"basic.plx_value FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
+        
     
+
+
+
+
+
+
+#Python will ONLY retreive queires from Simbad and Gaia, but will be translated into assembly in order to be used in the terminal
+
 
         
 
@@ -56,16 +100,12 @@ error_dect = False #if the error is present, stop the script from assembling
 #exit out of program when there is an error
 
 
-print("Getting Imports...")
-
-#Allow python to interact with the OS
-conn = "AstroMan" + ".cjm"
 
 
-#Open the assembler to edit it
-assembler = "assembler.asm"
-asm = open(assembler, 'w')
-##Allows python to be able to write in the assembly file
+
+
+
+
 
 tokens = []
 print("Compiling...")
