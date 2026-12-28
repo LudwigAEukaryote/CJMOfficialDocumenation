@@ -19,12 +19,30 @@ class CelOb: #Celestial object
     def __init__(self,name):
         self.name = name
         self.all = Simbad.query_object(self.name)#makes a table of all table attributes
-        self.coor = None
+        self.ra = None
+        self.dec = None
 
     def coords(self):
-        self.coor = tuple(self.all[0], self.all[1])
+        self.ra = self.all[1]
+        self.dec = self.all[2]
+        #Get the RA + Dec of the object, but seperates them
 
-        #makes the coordinates into a tuple --> RA + Dec in DEGREES
+    def con_hr(self,set = "icrs",mes = "deg"):
+        coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+        
+        self.ra = coords.ra.icrs.to_string('decimal')
+        self.ra = float(self.ra) / 15
+
+        self.dec = coords.dec.icrs.to_string('decimal')
+        self.dec = float(self.ra) / 15
+
+        #convert the coordinates into hour angles, but not using a numpy float for cleaner use
+
+
+
+
+
+
     
 
         
