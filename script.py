@@ -25,16 +25,23 @@ my_simbad = Simbad()
 my_simbad.server = "simbad.harvard.edu"
 #Simbad is down, so a workaround is needed to query objects
 
-#THIS CLASS DOES NOT WORK DUE TO SIMBAD OUTAGES
-class CelObKnown: #Celestial object
-    def __init__(self,name):
-        self.name = name
-        self.all = Simbad.query_object(self.name)#makes a table of all table attributes
+
+class CelOb: #Celestial object
+    def __init__(self):
+        
         self.ra = None
         self.dec = None
         self.type = None
         self.parallax = None
 
+#THIS CLASS DOES NOT WORK DUE TO SIMBAD OUTAGES
+#Sub Class of the Celstial Object Class
+class CelObKnown(CelOb):
+
+    def __init__(self,name):
+        self.name = name
+        self.all = self.all = Simbad.query_object(self.name)#makes a table of all table attributes
+    
     def coords(self):
         self.ra = self.all[1]
         self.dec = self.all[2]
@@ -79,8 +86,13 @@ class CelObKnown: #Celestial object
         id = self.all[-1]#the last element is the matched ID
         self.type = Simbad.query_tap(f"basic.plx_value FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
         
-    
+ 
+class CelObUnknown(CelOb):
+    #contains all the properties of a Celestial Object
+    def __init__(self):
+        self.source = "external.gaiaedr3_gcns_main_1"
 
+    
 
 
 
