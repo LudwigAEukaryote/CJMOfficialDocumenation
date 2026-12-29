@@ -26,71 +26,129 @@ my_simbad.server = "simbad.harvard.edu"
 #Simbad is down, so a workaround is needed to query objects
 
 
-class CelOb: #Celestial object
-    def __init__(self):
-        
+tokens = []
+print("Compiling...")
+
+
+with open(conn, 'r') as code:
+    #Open the file and read it, the computer names it at 'code'
+    for line in code:
+        line = line.strip()
+        tokens.append(line)
+    
+
+methods = [x for x in tokens if "CelOb" in x]
+print(methods)
+#get the query methods in the code and seperate them
+
+#THIS CLASS DOES NOT WORK DUE TO SIMBAD OUTAGES
+#Sub Class of the Celstial Object Class
+class CelObKnown:
+
+    def __init__(self,name):
+        self.name = name
+        self.search = methods
+        self.all = self.all = Simbad.query_object(self.name)#makes a table of all table attributes
         self.ra = None
         self.dec = None
         self.type = None
         self.parallax = None
+        self.obj = "CelObKnown"
 
-#THIS CLASS DOES NOT WORK DUE TO SIMBAD OUTAGES
-#Sub Class of the Celstial Object Class
-class CelObKnown(CelOb):
-
-    def __init__(self,name):
-        self.name = name
-        self.all = self.all = Simbad.query_object(self.name)#makes a table of all table attributes
-    
     def coords(self):
-        self.ra = self.all[1]
-        self.dec = self.all[2]
+        if "coords" in methods:
+            self.ra = self.all[1]
+            self.dec = self.all[2]
         
         #Get the RA + Dec of the object, but seperates them
 
     def con_hr(self,set = "icrs",mes = "deg"):
-        coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
-        
-        self.ra = coords.ra.icrs.to_string('decimal')
-        self.ra = float(self.ra) / 15
+        if "con_hr" in methods:
+            coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+            
+            self.ra = coords.ra.icrs.to_string('decimal')
+            self.ra = float(self.ra) / 15
 
-        self.dec = coords.dec.icrs.to_string('decimal')
-        self.dec = float(self.ra) / 15
+            self.dec = coords.dec.icrs.to_string('decimal')
+            self.dec = float(self.ra) / 15
 
         #convert the coordinates into hour angles, but not using a numpy float for cleaner use
     def con_gal(self, set = "icrs", mes = "deg"):
-        if set == "icrs":
-            coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
-            self.ra = coords.ra.galactic
-            self.dec = coords.dec.galactic
-        else:
-            coords = SkyCoord(self.ra, self.dec)
-            self.ra = coords.ra.galactic
-            self.dec = coords.dec.galactic
+        if "con_gal" in methods:
+            if set == "icrs":
+                coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+                self.ra = coords.ra.galactic
+                self.dec = coords.dec.galactic
+            else:
+                coords = SkyCoord(self.ra, self.dec)
+                self.ra = coords.ra.galactic
+                self.dec = coords.dec.galactic
            
     def con_icrs(self, set = "galactic", mes = "deg"):
-        if set == "galactic":
-            coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
-            self.ra = coords.ra.icrs
-            self.dec = coords.dec.icrs
-        else:
-            coords = SkyCoord(self.ra, self.dec)
-            self.ra = coords.ra.galactic
-            self.dec = coords.dec.galactic
+        if "con_icrs" in methods:
+            if set == "galactic":
+                coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+                self.ra = coords.ra.icrs
+                self.dec = coords.dec.icrs
+            else:
+                coords = SkyCoord(self.ra, self.dec)
+                self.ra = coords.ra.galactic
+                self.dec = coords.dec.galactic
 
     def get_type(self):
-        id = self.all[-1]#the last element is the matched ID
-        self.type = Simbad.query_tap(f"basic.otype FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
+        if "get_type" in methods:
+            id = self.all[-1]#the last element is the matched ID
+            self.type = Simbad.query_tap(f"basic.otype FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
 
     def get_plx(self):
-        id = self.all[-1]#the last element is the matched ID
-        self.type = Simbad.query_tap(f"basic.plx_value FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
-        
+        if "get_plx" in methods:
+            id = self.all[-1]#the last element is the matched ID
+            self.type = Simbad.query_tap(f"basic.plx_value FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
+            
  
-class CelObUnknown(CelOb):
+class CelObUnknown:
     #contains all the properties of a Celestial Object
     def __init__(self):
+        self.search = methods
         self.source = "external.gaiaedr3_gcns_main_1"
+        self.gaia_id = None
+        self.ra = None
+        self.dec = None
+        self.type = None
+        self.parallax = None
+        self.obj = "CelObUnknown()"
+
+
+    def test(self):
+        for i in range(len(self.search)):
+            if self.search[i].find(self.obj + ".test()") > -1:
+                print("i love my husband")
+                self.search.remove(self.obj + ".test()")
+    
+    
+
+
+class Instant:
+    def __init__(self):
+        self.desc = "This is to instantiate the behaviour of the query"
+        self.purp = None #this will hold any of the two CelOb objects
+
+    def instant(self, type):
+        self.purp = type
+
+
+
+x = Instant()
+x.instant(CelObUnknown().test())
+#This is how CJM will call the objects using an external object --> confirmed to run
+#The object can instantizated as well as call a method inside of x
+
+
+
+
+
+
+
 
     
 
@@ -119,15 +177,7 @@ error_dect = False #if the error is present, stop the script from assembling
 
 
 
-tokens = []
-print("Compiling...")
 
-
-with open(conn, 'r') as code:
-    #Open the file and read it, the computer names it at 'code'
-    for line in code:
-        line = line.strip()
-        tokens.append(line)
 
 prec = []
 ##Hold the the variables and functions that are called before the main functions
@@ -189,7 +239,7 @@ for line, program in enumerate(tokens):
         elif "->" not in program.strip():
             print("Error: line", str(line + 1) + ": missing '->' ")
             error_dect = True
-        elif "." not in program.strip():
+        elif "CelOb" not in tokens[line + 1].strip():
             print(f"Error: line {line + 1}: syntax error")
             error_dect = True
         else:

@@ -4,7 +4,7 @@ STORE: var -> Thingy
 >> This is a comment
 
 RETV: com -> X
-
+CelObUnknown().test()
 
 RUN:
 output! var -> Thingy
