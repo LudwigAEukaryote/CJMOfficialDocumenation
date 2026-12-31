@@ -53,57 +53,78 @@ class CelObKnown:
         self.dec = None
         self.type = None
         self.parallax = None
-        self.obj = "CelObKnown"
+        
 
     def coords(self):
-        if "coords" in methods:
-            self.ra = self.all[1]
-            self.dec = self.all[2]
+    
+                self.ra = self.all[1]
+                self.dec = self.all[2]
+                        
+                
+
+        
+        
         
         #Get the RA + Dec of the object, but seperates them
 
     def con_hr(self,set = "icrs",mes = "deg"):
-        if "con_hr" in methods:
-            coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
             
-            self.ra = coords.ra.icrs.to_string('decimal')
-            self.ra = float(self.ra) / 15
-
-            self.dec = coords.dec.icrs.to_string('decimal')
-            self.dec = float(self.ra) / 15
+                    coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+                                
+                    self.ra = coords.ra.icrs.to_string('decimal')
+                    self.ra = float(self.ra) / 15
+                    
+                    self.dec = coords.dec.icrs.to_string('decimal')
+                    self.dec = float(self.ra) / 15
+                            
+                
+           
 
         #convert the coordinates into hour angles, but not using a numpy float for cleaner use
+    
     def con_gal(self, set = "icrs", mes = "deg"):
-        if "con_gal" in methods:
-            if set == "icrs":
-                coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
-                self.ra = coords.ra.galactic
-                self.dec = coords.dec.galactic
-            else:
-                coords = SkyCoord(self.ra, self.dec)
-                self.ra = coords.ra.galactic
-                self.dec = coords.dec.galactic
+        
+                if set == "icrs":
+                    coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+                    self.ra = coords.ra.galactic
+                    self.dec = coords.dec.galactic
+                else:
+                    coords = SkyCoord(self.ra, self.dec)
+                    self.ra = coords.ra.galactic
+                    self.dec = coords.dec.galactic
+                        
+                
+            
            
     def con_icrs(self, set = "galactic", mes = "deg"):
-        if "con_icrs" in methods:
-            if set == "galactic":
-                coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
-                self.ra = coords.ra.icrs
-                self.dec = coords.dec.icrs
-            else:
-                coords = SkyCoord(self.ra, self.dec)
-                self.ra = coords.ra.galactic
-                self.dec = coords.dec.galactic
+        
+                if set == "galactic":
+                    coords = SkyCoord(ra = self.ra, dec = self.dec, frame = set, unit = mes)
+                    self.ra = coords.ra.icrs
+                    self.dec = coords.dec.icrs
+                else:
+                    coords = SkyCoord(self.ra, self.dec)
+                    self.ra = coords.ra.galactic
+                    self.dec = coords.dec.galactic
+                        
+                
+            
 
     def get_type(self):
-        if "get_type" in methods:
-            id = self.all[-1]#the last element is the matched ID
-            self.type = Simbad.query_tap(f"basic.otype FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
-
+       
+                id = self.all[-1]#the last element is the matched ID
+                self.type = Simbad.query_tap(f"basic.otype FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
+                
+                        
+                
+        
     def get_plx(self):
-        if "get_plx" in methods:
-            id = self.all[-1]#the last element is the matched ID
-            self.type = Simbad.query_tap(f"basic.plx_value FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
+        
+                id = self.all[-1]#the last element is the matched ID
+                self.type = Simbad.query_tap(f"basic.plx_value FROM basic WHERE main_id = {id}")[0][0]#get the first and only element of the TAP
+                            
+                        
+               
             
  
 class CelObUnknown:
@@ -116,32 +137,84 @@ class CelObUnknown:
         self.dec = None
         self.type = None
         self.parallax = None
-        self.obj = "CelObUnknown()"
-
-
-    def test(self):
-        for i in range(len(self.search)):
-            if self.search[i].find(self.obj + ".test()") > -1:
-                print("i love my husband")
-                self.search.remove(self.obj + ".test()")
+        self.res = None
     
+    
+    def set_ra(self,ra):
+         self.ra = ra
+    
+    def set_dec(self,dec):
+        self.ra = dec
+
+    def start_cone_search_c(self,r):
+        try:
+                    Gaia.ROW_LIMIT = 5
+                    coords = SkyCoord(ra =self.ra, dec = self.dec, unit = "deg")
+                    x = Gaia.cone_search_async(coords, radius = r * u.degree)
+                    x.get_results()[0]
+                    self.res = x
+        except:
+                     print(f"Error: line {line + 1}: No RA or Dec set")
+        
+    def start_cone_search_f(self,r):
+        try:
+                    Gaia.ROW_LIMIT = 5
+                    coords = SkyCoord(ra =self.ra, dec = self.dec, unit = "deg")
+                    x = Gaia.cone_search_async(coords, radius = r * u.degree)
+                    x.get_results()[0]
+                    self.res = x
+        except:
+                     print(f"Error: line {line + 1}: No RA or Dec set")
+         
+        
+
     
 
 
 class Instant:
-    def __init__(self):
+    def __init__(self,name = "polaris"):
         self.desc = "This is to instantiate the behaviour of the query"
         self.purp = None #this will hold any of the two CelOb objects
+        #self.known = CelObKnown(name)
+        self.unknown = CelObUnknown()
 
-    def instant(self, type):
-        self.purp = type
+    def instant(self,line):
+        for i in range(len(methods)):
+
+             if "Unknown" in methods[i]:
+                continue
+             else:
+                print(f"Error: line {line+1}: Attribute Error")
+             
+             """
+             elif "Known" in methods[i]:
+                  if "get" in methods[i]:
+                       if "type" in methods[i]:
+                            self.known.get_type()
+                       elif "plx" in methods[i]:
+                            self.known.get_plx()
+                  elif "con" in methods[i]:
+                    if "icrs" in methods[i]:
+                         self.known.con_icrs()
+                    elif "gal" in methods[i]:
+                         self.known.con_gal()
+                    elif "hr" in methods[i]:
+                         self.known.con_hr()
+                  elif "coords" in methods[i]:
+                       self.known.coords()
+                  continue
+            """
+             
+             
+             
+        
+
+
 
 
 
 x = Instant()
-x.instant(CelObUnknown().test())
-#This is how CJM will call the objects using an external object --> confirmed to run
-#The object can instantizated as well as call a method inside of x
+
 
 
 
@@ -243,10 +316,7 @@ for line, program in enumerate(tokens):
             print(f"Error: line {line + 1}: syntax error")
             error_dect = True
         else:
-            try:
-                program #placeholder until I figure out how to make this into an object instantiation
-            except AttributeError:
-                print(f"Error: line {line + 1}: attribute error")
+            x.instant(line)#run the specific program
             
 
         
