@@ -1,6 +1,7 @@
 #Allow python to interact with the OS
 conn = "AstroMan" + ".cjm"
-
+global error_dect 
+error_dect = False
 
 import sys
 import os
@@ -138,23 +139,34 @@ class CelObUnknown:
         self.type = None
         self.parallax = None
         self.res = None
+        self.obj = "CelObUnknown"
     
     
-    def set_ra(self,ra):
-         self.ra = ra
+    def set_ra(self,ra = None):
+        try:
+            self.ra = float(ra) * u.degree
+        except:
+             global error_dect
+             error_dect = True
+             
+              
     
-    def set_dec(self,dec):
-        self.ra = dec
+    def set_dec(self,dec = None):
+        try:
+            self.dec = float(dec) * u.degree
+        except:
+                     global error_dect
+                     error_dect = True
 
     def start_cone_search_c(self,r):
         try:
                     Gaia.ROW_LIMIT = 5
                     coords = SkyCoord(ra =self.ra, dec = self.dec, unit = "deg")
-                    x = Gaia.cone_search_async(coords, radius = r * u.degree)
+                    x = Gaia.cone_search_async(coords, radius = float(r * u.degree))
                     x.get_results()[0]
                     self.res = x
         except:
-                     print(f"Error: line {line + 1}: No RA or Dec set")
+                     print(f"Error: line {line + 1}: No RA, Dec, or Radius set")
         
     def start_cone_search_f(self,r):
         try:
@@ -165,8 +177,7 @@ class CelObUnknown:
                     self.res = x
         except:
                      print(f"Error: line {line + 1}: No RA or Dec set")
-         
-        
+              
 
     
 
@@ -177,14 +188,30 @@ class Instant:
         self.purp = None #this will hold any of the two CelOb objects
         #self.known = CelObKnown(name)
         self.unknown = CelObUnknown()
+        self.prev = None
 
     def instant(self,line):
         for i in range(len(methods)):
 
              if "Unknown" in methods[i]:
+                if "set" in methods[i]:
+                      if "ra" in methods[i]:
+                            self.prev = self.unknown.set_ra(methods[i][-2])
+                      elif "dec" in methods[i]:
+                            self.prev = self.unknown.set_dec(methods[i][-2])
+                            
+                      
+                elif "start" in methods[i]:
+                      pass
+                else:
+                    print(f"Error: line {line + 1}: Attribute Error")
+                    global error_dect
+                    error_dect = True
                 continue
-             else:
+             elif methods[i] == (self.unknown) or methods[i] <= len(self.unknown.obj):
                 print(f"Error: line {line+1}: Attribute Error")
+                error_dect = True
+
              
              """
              elif "Known" in methods[i]:
@@ -223,6 +250,7 @@ x = Instant()
 
 
 
+
     
 
 
@@ -237,7 +265,7 @@ x = Instant()
 
         
 
-error_dect = False #if the error is present, stop the script from assembling
+
 
 
 #exit out of program when there is an error
@@ -316,7 +344,14 @@ for line, program in enumerate(tokens):
             print(f"Error: line {line + 1}: syntax error")
             error_dect = True
         else:
-            x.instant(line)#run the specific program
+            
+            x.instant(line)
+            prev = x.prev
+            vars[program.strip().split()[-1]] =  prev #run the specific program
+
+
+
+            continue
             
 
         
@@ -362,7 +397,7 @@ if not error_dect:
             int(variables[1])
             asm.write(f"{variables[0]} db {variables[1]} ;declares the variables --> each are a byte in memory\n\n")
         
-        except ValueError:
+        except ValueError or TypeError:
             asm.write(f"""
         {variables[0]} db {variables[1]}, 0 ;declares the variables --> each are a byte in memory
 
@@ -431,6 +466,8 @@ if not error_dect:
             asm.write("CALL ExitProcess")
         
 
+        
+
 
     asm.close()#Closes the assembler
     print(f"Assembling...")
@@ -442,9 +479,9 @@ if not error_dect:
     os.system(f"{assembler[:-4]}.exe") #run the output file
     print("\n Done!")
 
-"""
-print(tokens)
-print(vars)"""
+
+
+print(vars)
 
 
 

@@ -4,8 +4,14 @@ STORE: var -> Thingy
 >> This is a comment
 
 RETV: com -> X
-CelObUnknown().test()
+CelObUnknown.set_ra(5)
+CelObUnknown.set_dec(5)
+
+
+
+>> the RETV label can handle multiple instructuions in one label
 
 RUN:
 output! var -> Thingy
+return 0 
 
