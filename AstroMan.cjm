@@ -6,10 +6,12 @@ STORE: var -> Thingy
 RETV: com -> X
 CelObUnknown.set_ra(5)
 CelObUnknown.set_dec(5)
-
+CelObUnknown.start_cone_search_c(1)
 
 
 >> the RETV label can handle multiple instructuions in one label
+>> cannot handle multiple functions in one line
+>> depends on the last line
 
 RUN:
 output! var -> Thingy

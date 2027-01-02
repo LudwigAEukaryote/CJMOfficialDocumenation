@@ -16,7 +16,7 @@ from astropy.coordinates import SkyCoord
 import math
 from astroquery.simbad import Simbad
 #AstroPy Imports
-
+Gaia.ROW_LIMIT = 5
 #Open the assembler to edit it
 assembler = "assembler.asm"
 asm = open(assembler, 'w')
@@ -25,6 +25,7 @@ asm = open(assembler, 'w')
 my_simbad = Simbad()
 my_simbad.server = "simbad.harvard.edu"
 #Simbad is down, so a workaround is needed to query objects
+
 
 
 tokens = []
@@ -142,41 +143,24 @@ class CelObUnknown:
         self.obj = "CelObUnknown"
     
     
-    def set_ra(self,ra = None):
+    def set_ra(self,ra = 0):
         try:
-            self.ra = float(ra) * u.degree
+            self.ra = float(ra)
         except:
              global error_dect
              error_dect = True
+        return self.ra
              
               
     
-    def set_dec(self,dec = None):
+    def set_dec(self,dec = 0):
         try:
-            self.dec = float(dec) * u.degree
+            self.dec = float(dec)
         except:
                      global error_dect
                      error_dect = True
+        return self.dec
 
-    def start_cone_search_c(self,r):
-        try:
-                    Gaia.ROW_LIMIT = 5
-                    coords = SkyCoord(ra =self.ra, dec = self.dec, unit = "deg")
-                    x = Gaia.cone_search_async(coords, radius = float(r * u.degree))
-                    x.get_results()[0]
-                    self.res = x
-        except:
-                     print(f"Error: line {line + 1}: No RA, Dec, or Radius set")
-        
-    def start_cone_search_f(self,r):
-        try:
-                    Gaia.ROW_LIMIT = 5
-                    coords = SkyCoord(ra =self.ra, dec = self.dec, unit = "deg")
-                    x = Gaia.cone_search_async(coords, radius = r * u.degree)
-                    x.get_results()[0]
-                    self.res = x
-        except:
-                     print(f"Error: line {line + 1}: No RA or Dec set")
               
 
     
@@ -189,25 +173,56 @@ class Instant:
         #self.known = CelObKnown(name)
         self.unknown = CelObUnknown()
         self.prev = None
+        
 
     def instant(self,line):
+        
         for i in range(len(methods)):
 
              if "Unknown" in methods[i]:
                 if "set" in methods[i]:
                       if "ra" in methods[i]:
                             self.prev = self.unknown.set_ra(methods[i][-2])
+                            
+                            
                       elif "dec" in methods[i]:
                             self.prev = self.unknown.set_dec(methods[i][-2])
                             
+                            
+                            
                       
                 elif "start" in methods[i]:
-                      pass
+                      if "cone" in methods[i]:
+                            if "c" in methods[i]:
+                                 coords = SkyCoord(ra =self.unknown.ra, dec = self.unknown.dec, unit = "degree")
+                                 x = Gaia.cone_search_async(coords, radius = float(methods[i][-2]) * u.degree)
+                                 x = x.get_results()
+                                 self.prev = x[0]
+                                 
+
+            
+                                   
+                            elif "f" in methods[i]:
+                                    coords = SkyCoord(ra =self.unknown.ra, dec = self.unknown.dec, unit = "degree")
+                                    x = Gaia.cone_search_async(coords, radius = float(methods[i][-2]) * u.degree)
+                                    x = x.get_results()
+                                    self.prev = x[-1]
+
+
+            
+                                   
+                            elif "f" in methods[i]:
+                                    coords = SkyCoord(ra =self.unknown.ra, dec = self.unknown.dec, unit = "degree")
+                                    x = Gaia.cone_search_async(coords, radius = float(methods[i][-2]) * u.degree)
+                                    x = x.get_results()
+                                    self.prev = x[-1]
+
                 else:
-                    print(f"Error: line {line + 1}: Attribute Error")
-                    global error_dect
-                    error_dect = True
-                continue
+                            print(f"Error: line {line + 1}: Attribute Error")
+                            global error_dect
+                            error_dect = True
+                            continue
+                
              elif methods[i] == (self.unknown) or methods[i] <= len(self.unknown.obj):
                 print(f"Error: line {line+1}: Attribute Error")
                 error_dect = True
@@ -232,7 +247,7 @@ class Instant:
                   continue
             """
              
-             
+        methods.remove(methods[i])
              
         
 
@@ -347,7 +362,8 @@ for line, program in enumerate(tokens):
             
             x.instant(line)
             prev = x.prev
-            vars[program.strip().split()[-1]] =  prev #run the specific program
+            
+            
 
 
 
